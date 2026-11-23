@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#fbfaf7">
+<title>Leaderboard · RoboGazeBench</title>
+<meta name="description" content="Interactive RoboGazeBench leaderboard: rank failure evaluators for generated robot videos by metric, backbone, generator, embodiment, clip length, task family and failure dimension.">
+<meta property="og:title" content="RoboGazeBench leaderboard">
+<meta property="og:description" content="Pick a condition and see the ranking: event-level failure diagnosis on 914 generated robot videos.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoboGaze">
+<meta property="og:url" content="https://robogaze-eval.github.io/leaderboard.html">
+<meta property="og:image" content="https://robogaze-eval.github.io/static/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://robogaze-eval.github.io/static/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b4441f'/%3E%3Cpath d='M5 16c3-5 6.8-7.5 11-7.5S24 11 27 16c-3 5-6.8 7.5-11 7.5S8 21 5 16z' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%23b4441f'/%3E%3C/svg%3E">
+<link rel="preload" href="static/fonts/sourceserif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/css/site.css">
+<link rel="stylesheet" href="static/css/leaderboard.css">
+</head>
+<body class="lb-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" id="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="RoboGaze project page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b4441f"/><path d="M5 16c3-5 6.8-7.5 11-7.5S24 11 27 16c-3 5-6.8 7.5-11 7.5S8 21 5 16z" fill="#fff"/><circle cx="16" cy="16" r="4.2" fill="#b4441f"/></svg>
+      <span>Robo<em>Gaze</em></span>
+    </a>
+    <ul>
+      <li><a href="index.html">Project</a></li>
+      <li><a href="index.html#benchmark">Benchmark</a></li>
+      <li><a href="index.html#results">Results</a></li>
+      <li><a href="leaderboard.html" class="on" aria-current="page">Leaderboard</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="lb-hero">
+  <div class="wrap">
+    <a class="lb-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Project page</a>
+    <div class="chips">
+      <span class="chip hot">Interactive leaderboard</span>
+      <span class="chip">RoboGazeBench</span>
+    </div>
+    <h1>RoboGazeBench <span class="name">leaderboard</span></h1>
+    <p class="statement">How well does an evaluator find what failed in a generated robot video, and when? Pick a metric, a backbone or a condition, and the ranking updates.</p>
+    <div class="lb-top" id="lbTop" aria-live="polite"></div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="lb-tabs" role="tablist" aria-label="Leaderboard view">
+    <button class="lb-tab" role="tab" id="tab-evaluators" aria-controls="panel-evaluators" data-view="evaluators">
+      <b>Evaluators</b><span>Method × backbone, all 914 clips</span>
+    </button>
+    <button class="lb-tab" role="tab" id="tab-conditions" aria-controls="panel-conditions" data-view="conditions">
+      <b>By condition</b><span>Generator, robot, length, task</span>
+    </button>
+    <button class="lb-tab" role="tab" id="tab-dimensions" aria-controls="panel-dimensions" data-view="dimensions">
+      <b>By failure dimension</b><span>Six dimensions vs. humans</span>
+    </button>
+    <label class="lb-version" id="lbVersionWrap" hidden>Results <select id="lbVersion" aria-label="Results version"></select></label>
+  </div>
+
+  <!-- ===== Evaluators ===== -->
+  <section class="lb-panel" role="tabpanel" id="panel-evaluators" aria-labelledby="tab-evaluators">
+    <div class="card lb-controls">
+      <div class="lb-ctl">
+        <span class="lb-ctl-l">Rank by</span>
+        <div class="seg" id="metricSeg" role="radiogroup" aria-label="Metric"></div>
+        <p class="lb-ctl-note" id="metricNote"></p>
+      </div>
+      <div class="lb-ctl">
+        <span class="lb-ctl-l">Backbone</span>
+        <div class="lb-row-ctl"><div class="lb-chips" id="accessChips" role="radiogroup" aria-label="Backbone access"></div><select class="lb-select" id="backboneSel" aria-label="Single backbone"></select></div>
+      </div>
+      <div class="lb-ctl">
+        <span class="lb-ctl-l">Methods</span>
+        <div class="lb-chips" id="methodChips" aria-label="Methods"></div>
+        <div class="lb-presets"><button type="button" data-preset="main">Main comparison</button><button type="button" data-preset="all">All methods</button></div>
+      </div>
+    </div>
+
+    <div class="card lb-board" id="board">
+      <div class="lb-head" aria-hidden="true">
+        <span class="c-rank">#</span><span class="c-name">Evaluator</span><span class="c-mets" id="boardHead"></span>
+      </div>
+      <div class="lb-human" id="boardHuman"></div>
+      <div class="lb-list" id="boardList" role="list"></div>
+      <p class="lb-empty" id="boardEmpty" hidden>No evaluator matches these filters.</p>
+    </div>
+    <p class="lb-foot" id="boardFoot"></p>
+  </section>
+
+  <!-- ===== By condition ===== -->
+  <section class="lb-panel" role="tabpanel" id="panel-conditions" aria-labelledby="tab-conditions" hidden>
+    <div class="card lb-controls">
+      <div class="lb-ctl lb-ctl-wide">
+        <span class="lb-ctl-l">Condition</span>
+        <div class="lb-axes" id="condPicker"></div>
+      </div>
+    </div>
+    <div class="lb-split">
+      <div class="card lb-rank" id="condRank"></div>
+      <div class="card lb-table" id="condTable"></div>
+    </div>
+    <p class="lb-foot">Description F<sub>1</sub>, mean of the eight backbones. Gain is the paired RoboGaze − GLiDE+ difference with a 95% bootstrap interval over source conditions; every interval excludes zero. Slice intervals are being recomputed as percentile intervals and may shift by a few tenths. Slices of one axis sum to 914 clips. Wan 2.2 and Veo were held out from all development.</p>
+  </section>
+
+  <!-- ===== By dimension ===== -->
+  <section class="lb-panel" role="tabpanel" id="panel-dimensions" aria-labelledby="tab-dimensions" hidden>
+    <div class="card lb-controls">
+      <div class="lb-ctl lb-ctl-wide">
+        <span class="lb-ctl-l">Dimension</span>
+        <div class="lb-axes" id="dimPicker"></div>
+      </div>
+    </div>
+    <div class="lb-split">
+      <div class="card lb-rank" id="dimRank"></div>
+      <div class="card lb-table" id="dimTable"></div>
+    </div>
+    <p class="lb-foot">Description F<sub>1</sub> per failure dimension on the 180-clip gold subset with Gemini 3.1 Pro as the backbone. Human is senior annotators scored against each other on the same clips.</p>
+  </section>
+
+  <div class="card lb-about">
+    <div>
+      <h3>How evaluators are scored</h3>
+      <p>Every evaluator reads the same generated clip and returns a list of failure events, each with a type, a time span, a severity and a description. A fixed LLM judge matches reports against time-stamped human annotations; re-scoring with a second judge or by blind annotators keeps the ordering. All methods share the frozen backbone and the same visual interface per call, though multi-call methods read more frames.</p>
+    </div>
+    <div>
+      <h3>About these numbers</h3>
+      <p>Version <span id="lbAboutVer">v1.0</span> holds the results reported in the <a href="https://arxiv.org/abs/2606.28385" target="_blank" rel="noopener noreferrer">paper</a> (revised version). Cells the paper does not report are left out rather than estimated, so some metrics rank fewer evaluators. New backbones and methods will be added as later versions.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>RoboGaze · Public project page.</span>
+    <span><a href="index.html">Back to the project page</a></span>
+  </div>
+</footer>
+
+<script src="static/js/leaderboard-data.js"></script>
+<script src="static/js/leaderboard.js" defer></script>
+</body>
+</html>

@@ -4,9 +4,7 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------ data
-     Example reports shown in the demo. Edit here to update the page.
-     Severity values marked "proposed" were filled in for display and should be
-     checked against the RoboGaze output files. */
+     Example reports shown in the demo. Edit here to update the page. */
   var DIM = {
     tp:  { name: 'Task Progress',            color: '#d9822b' },
     ic:  { name: 'Instruction Consistency',  color: '#2f6fdf' },
@@ -22,7 +20,7 @@
       generator: 'DreamDojo', robot: 'Single arm',
       instruction: 'Press the pink and then the blue and then the green button.',
       events: [
-        { dim: 'osc', type: 'Object disappearance', start: 12.0, end: 19.0, severity: 4 /* proposed */,
+        { dim: 'osc', type: 'Object disappearance', start: 12.0, end: 19.0, severity: 4,
           why: 'The pink button disappears when the gripper passes through it.',
           marker: { x: 0.654, y: 0.494, r: 0.062, label: 'pink button was here' },
           evidence: [['button-e0-0', 'Before', 11.0], ['button-e0-1', 'During', 15.5], ['button-e0-2', 'After', 19.6]] }
@@ -31,19 +29,19 @@
     {
       id: 'switch', title: 'Four failures in 12 s', sub: '12 s clip from DreamGen',
       video: 'static/video/demo/switch.mp4', poster: 'static/video/demo/switch.jpg', duration: 11.56,
-      generator: 'DreamGen', robot: 'Gripper',
+      generator: 'DreamGen', robot: 'Single arm',
       instruction: 'Turn on the third switch from the left.',
       events: [
-        { dim: 'osc', type: 'Object identity swap', start: 0.3, end: 2.0, severity: 3 /* proposed */,
+        { dim: 'osc', type: 'Object identity swap', start: 0.3, end: 2.0, severity: 3,
           why: 'The light at the far left turns into a light with a white cover.',
           evidence: [['switch-e0-0', 'Before', 0.0], ['switch-e0-1', 'During', 1.15], ['switch-e0-2', 'After', 2.4]] },
-        { dim: 'osc', type: 'Object disappearance', start: 3.5, end: 4.2, severity: 3 /* proposed */,
+        { dim: 'osc', type: 'Object disappearance', start: 3.5, end: 4.2, severity: 3,
           why: 'The white cover of the light disappears.',
           evidence: [['switch-e1-0', 'Before', 3.0], ['switch-e1-1', 'During', 3.85], ['switch-e1-2', 'After', 4.6]] },
-        { dim: 'ic', type: 'Wrong object', start: 5.8, end: 7.6, severity: 4 /* proposed */,
+        { dim: 'ic', type: 'Wrong object', start: 5.8, end: 7.6, severity: 4,
           why: 'The gripper presses the plug socket instead of the third switch.',
           evidence: [['switch-e2-0', 'Before', 5.2], ['switch-e2-1', 'During', 6.7], ['switch-e2-2', 'After', 8.0]] },
-        { dim: 'tp', type: 'Task incompletion', start: 7.6, end: 11.56, severity: 4 /* proposed */,
+        { dim: 'tp', type: 'Task incompletion', start: 7.6, end: 11.56, severity: 4,
           why: 'Because the wrong object is pressed, the switch light never changes state.',
           evidence: [['switch-e3-0', 'Before', 7.0], ['switch-e3-1', 'During', 9.6], ['switch-e3-2', 'End', 11.4]] }
       ]
@@ -155,7 +153,8 @@
       });
       if (ex.events.length) {
         watching.hidden = n > 0;
-        count.textContent = n ? (n + (n === 1 ? ' finding' : ' findings') + (n < ex.events.length || t < D - 0.2 ? ' so far' : '')) : '0 findings so far';
+        var txt = n ? (n + (n === 1 ? ' finding' : ' findings') + (n < ex.events.length || t < D - 0.2 ? ' so far' : '')) : '0 findings so far';
+        if (count.textContent !== txt) count.textContent = txt;
       } else {
         var done = t >= D - 0.25 || v.ended;
         if (done && !cleanShown) {
@@ -170,10 +169,14 @@
         if (!done && cleanShown) reset();
       }
       placeMarker(live && live.marker);
-      if (live) { vbox.style.setProperty('--c', DIM[live.dim].color); $('vchipText').innerHTML = live.type + ' <span class="mono">' + fmt(live.start) + '–' + fmt(live.end) + ' s</span>'; }
+      if (live && live !== lastLive) { vbox.style.setProperty('--c', DIM[live.dim].color); $('vchipText').innerHTML = live.type + ' <span class="mono">' + fmt(live.start) + '–' + fmt(live.end) + ' s</span>'; }
+      lastLive = live;
       vbox.classList.toggle('alert', !!live);
-      requestAnimationFrame(tick);
+      raf = v.paused ? 0 : requestAnimationFrame(tick);
     }
+    var raf = 0, lastLive = null;
+    function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+    ['play', 'seeked', 'loadeddata'].forEach(function (ev) { v.addEventListener(ev, kick); });
 
     v.addEventListener('ended', function () {
       setPP();
@@ -204,7 +207,7 @@
       new IntersectionObserver(function (en) { en.forEach(function (x) { inView = x.isIntersecting; if (inView && !userPaused && v.paused && !v.ended) play(); if (!inView) v.pause(); }); }, { threshold: 0.35 }).observe(vbox);
     } else { inView = true; }
     select(0, false);
-    requestAnimationFrame(tick);
+    kick();
   }
 
   /* ------------------------------------------------------------- autoplay loops */
@@ -212,6 +215,13 @@
     var vids = [].slice.call(document.querySelectorAll('video.autoplay'));
     if (!vids.length) return;
     vids.forEach(function (v) { v.setAttribute('preload', 'none'); });
+    [].forEach.call(document.querySelectorAll('.vctl'), function (b) {
+      var v = $(b.getAttribute('data-for'));
+      var path = b.querySelector('path');
+      function sync() { path.setAttribute('d', v.paused ? PLAY : PAUSE); b.setAttribute('aria-label', v.paused ? 'Play animation' : 'Pause animation'); }
+      b.addEventListener('click', function () { if (v.paused) { delete v.dataset.userPaused; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.dataset.userPaused = '1'; v.pause(); } });
+      v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    });
     if (reduce || !('IntersectionObserver' in window)) { vids.forEach(function (v) { v.controls = true; }); return; }
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (x) {
@@ -221,19 +231,12 @@
       });
     }, { threshold: 0.25, rootMargin: '120px 0px' });
     vids.forEach(function (v) { io.observe(v); });
-    [].forEach.call(document.querySelectorAll('.vctl'), function (b) {
-      var v = $(b.getAttribute('data-for'));
-      var path = b.querySelector('path');
-      function sync() { path.setAttribute('d', v.paused ? PLAY : PAUSE); b.setAttribute('aria-label', v.paused ? 'Play animation' : 'Pause animation'); }
-      b.addEventListener('click', function () { if (v.paused) { delete v.dataset.userPaused; v.play(); } else { v.dataset.userPaused = '1'; v.pause(); } });
-      v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
-    });
   }
 
   /* ------------------------------------------------------------- nav + progress */
   function Nav() {
     var nav = $('nav'), bar = $('progress');
-    var links = [].slice.call(document.querySelectorAll('.nav li a, .toc a'));
+    var links = [].slice.call(document.querySelectorAll('.nav li a[href^="#"], .toc a[href^="#"]'));
     var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
     function onScroll() {
       var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;

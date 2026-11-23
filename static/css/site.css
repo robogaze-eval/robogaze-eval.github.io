@@ -458,3 +458,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 /* Final optical adjustment requested for IMPRS-IS. */
 .affiliation-logos .affiliation-logo-imprs-is img{height:clamp(27.821px,3.57696vw,51.667px)}
 @media(max-width:720px){.affiliation-logos .affiliation-logo-imprs-is img{height:clamp(19.872px,7.05456vw,31.795px)}}
+
+/* ---------- leaderboard links ---------- */
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: none; animation: liveDot 2s infinite; }
+@keyframes liveDot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 45%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.nav li a.nav-lb { display: flex; align-items: center; gap: 7px; color: var(--acc); font-weight: 600; }
+.nav li a.nav-lb:hover { background: var(--acc-tint); color: var(--acc); }
+.toc-lb { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+.toc .toc-lb a { color: var(--acc); font-weight: 600; align-items: center; }
+.toc .toc-lb a .n { color: var(--acc); }
+.toc .toc-lb .live-dot { margin-left: auto; margin-right: 4px; }
+.btn small.live { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; }
+.btn small.live .live-dot { width: 6px; height: 6px; background: #fff; }
+.lb-cta { margin-top: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 18px 22px; text-decoration: none; color: inherit; border-color: color-mix(in srgb, var(--acc) 30%, var(--rule)); transition: border-color .15s, transform .15s; }
+.lb-cta:hover { border-color: var(--acc); transform: translateY(-1px); }
+.lb-cta-ic { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: var(--acc-tint); color: var(--acc); }
+.lb-cta-ic svg { width: 24px; height: 24px; }
+.lb-cta-t b { display: block; font-size: 18.5px; font-weight: 650; }
+.lb-cta-t span { display: block; margin-top: 3px; font-size: 15.5px; line-height: 1.5; color: var(--muted); }
+.lb-cta:hover .btn { background: var(--acc); border-color: var(--acc); }
+@media (max-width: 720px) { .lb-cta { grid-template-columns: auto minmax(0, 1fr); } .lb-cta .btn { grid-column: 1 / -1; justify-self: start; } }
+
+/* ---------- review fixes ---------- */
+:root { --faint: #736d64; }
+.anim-box { position: relative; }
+@media (max-width: 720px) { .nav li:has(> .nav-lb) { order: -1; } .brand svg { flex: none; } }
