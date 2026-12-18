@@ -10,8 +10,8 @@ window.RG_LB = {
   versions: [{
     id: 'v1',
     label: 'v1.0',
-    date: 'Revised submission, Nov 2026',
-    note: 'All 914 clips of RoboGazeBench, as reported in the revised submission.',
+    date: 'ICLR 2027 paper (Nov 2026 revision)',
+    note: 'All 914 clips of RoboGazeBench, as reported in the ICLR 2027 paper.',
 
     backbones: [
       { id: 'gemini-pro',   name: 'Gemini 3.1 Pro',        access: 'proprietary', size: null },
